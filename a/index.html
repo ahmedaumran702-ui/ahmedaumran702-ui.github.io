@@ -27,10 +27,15 @@
 </main>
 <script>
 (function(){
+  // Old github.io links keep working: send browsers to the neutral store domain.
+  if (location.hostname === "ahmedaumran702-ui.github.io") {
+    location.replace("https://appstudio-store.pages.dev" + location.pathname + location.search);
+    return;
+  }
   var SUPABASE = "https://bdfxyuvpdolhfamdivxr.supabase.co";
   var KEY = "sb_publishable_sYlFjIHLU4m0aysWxy8ZUQ_VrwyhFu1";
   var REPO = "https://github.com/ahmedaumran702-ui/appstudio-store-apps/releases/download/";
-  var STORE = "https://ahmedaumran702-ui.github.io/";
+  var STORE = "/";
   var box = document.getElementById("box");
   var status = document.getElementById("status");
 
