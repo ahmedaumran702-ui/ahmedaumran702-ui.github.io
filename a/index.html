@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متجر App Studio</title>
+<style>
+  :root{color-scheme:light dark}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;margin:0;padding:1.2em;max-width:34em;margin-inline:auto;line-height:1.7;font-size:1.15rem}
+  h1{font-size:1.6rem;margin:.2em 0 .6em}
+  h2{font-size:1.25rem;margin:1em 0 .3em}
+  .card{border:1px solid #8884;border-radius:14px;padding:1em;margin:1em 0}
+  .muted{opacity:.75;font-size:.95rem}
+  .btn{display:block;text-align:center;padding:1em;margin:.6em 0;border-radius:12px;border:2px solid #0a5;background:#0a5;color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem}
+  .btn.sec{background:transparent;color:inherit;border-color:#888}
+  .btn:focus{outline:3px solid #f90;outline-offset:3px}
+  .note{border-inline-start:5px solid #f90;padding-inline-start:.8em;margin:1em 0}
+  ul{padding-inline-start:1.2em}
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>متجر App Studio</h1>
+  <p class="muted" id="status" role="status" aria-live="polite">جاري تحميل بيانات التطبيق…</p>
+  <div id="box"></div>
+</main>
+<script>
+(function(){
+  var SUPABASE = "https://bdfxyuvpdolhfamdivxr.supabase.co";
+  var KEY = "sb_publishable_sYlFjIHLU4m0aysWxy8ZUQ_VrwyhFu1";
+  var REPO = "https://github.com/ahmedaumran702-ui/appstudio-store-apps/releases/download/";
+  var STORE = "https://ahmedaumran702-ui.github.io/";
+  var box = document.getElementById("box");
+  var status = document.getElementById("status");
+
+  function el(tag, text, cls){
+    var e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function clear(){ while (box.firstChild) box.removeChild(box.firstChild); }
+  function say(t){ status.textContent = t; }
+
+  var m = location.pathname.match(/\/a\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\/?$/);
+  if (!m) {
+    say("الصفحة دي بتفتح رابط تطبيق واحد. لو معاك رابط تطبيق كامل، افتحه زي ما هو.");
+    var c = el("div", null, "card");
+    c.appendChild(el("p", "روابط التطبيقات في المتجر بتبدأ بـ /a/ وبعدها رقم التطبيق."));
+    var a = el("a", "افتح متجر App Studio", "btn");
+    a.href = STORE;
+    c.appendChild(a);
+    box.appendChild(c);
+    return;
+  }
+
+  var id = m[1].toLowerCase();
+
+  function openInStore(container){
+    var a = el("a", "افتح صفحة التطبيق في المتجر", "btn");
+    // intent:// opens the installed store app directly; the https link is the fallback.
+    a.href = "intent://a/" + id + "#Intent;scheme=https;host=ahmedaumran702-ui.github.io;package=com.instinct.appstore;end";
+    container.appendChild(a);
+    var alt = el("p", "لو زرار المتجر مشتغلش، متجر App Studio ممكن يكون مش مثبت على الجهاز. نزّل المتجر من صفحة المتجر، وبعدها الرابط ده هيفتح التطبيق جوه المتجر.", "muted");
+    container.appendChild(alt);
+  }
+
+  function render(o){
+    clear();
+    say("تم تحميل بيانات التطبيق.");
+    document.title = (o.name || "تطبيق") + " — متجر App Studio";
+    box.appendChild(el("h2", o.name || "تطبيق من غير اسم"));
+
+    var info = el("div", null, "card");
+    if (o.description) info.appendChild(el("p", o.description));
+    var parts = [];
+    if (o.version_name) parts.push("الإصدار " + o.version_name);
+    if (o.size_bytes) parts.push((o.size_bytes/1048576).toFixed(1) + " ميجابايت");
+    if (o.uploader_name) parts.push("رفعه " + o.uploader_name);
+    if (parts.length) info.appendChild(el("p", parts.join(" · "), "muted"));
+    box.appendChild(info);
+
+    var actions = el("div");
+    openInStore(actions);
+
+    var path = o.gh_path || o.file_path || "";
+    var g = /^ghp:([^:]+):(\d+):(\d+):[0-9a-fA-F]+$/.exec(path);
+    if (g) {
+      var partCount = parseInt(g[2], 10);
+      var tag = g[1];
+      if (partCount === 1) {
+        var d = el("a", "تنزيل ملف التطبيق (APK)", "btn sec");
+        d.href = REPO + encodeURIComponent(tag) + "/part-0001";
+        actions.appendChild(d);
+        actions.appendChild(el("p", "التنزيل من هنا بيجيب ملف APK مباشر. للتحديثات والتقييم استخدم متجر App Studio.", "muted"));
+      } else {
+        actions.appendChild(el("p", "التطبيق ده متقسم على أكتر من جزء، فتنزيله لازم يكون من داخل متجر App Studio عشان الملف يتجمع ويتثبت صح.", "note"));
+      }
+    }
+    var copy = el("a", "انسخ رابط الصفحة", "btn sec");
+    copy.href = "#";
+    copy.addEventListener("click", function(ev){
+      ev.preventDefault();
+      var url = location.origin + "/a/" + id;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function(){ say("تم نسخ الرابط."); }, function(){ say(url); });
+      } else {
+        say(url);
+      }
+    });
+    actions.appendChild(copy);
+    box.appendChild(actions);
+  }
+
+  function notFound(){
+    clear();
+    say("التطبيق مش موجود في المتجر.");
+    box.appendChild(el("h2", "التطبيق مش موجود في المتجر"));
+    var c = el("div", null, "card");
+    c.appendChild(el("p", "الرابط ده مش بيوصل لتطبيق موجود دلوقتي. الأسباب المحتملة:"));
+    var ul = el("ul");
+    ul.appendChild(el("li", "التطبيق اتحذف من المتجر."));
+    ul.appendChild(el("li", "التطبيق لسه جديد وتحت المراجعة، ومظهرش للناس بعد."));
+    ul.appendChild(el("li", "الرابط ناقص أو فيه غلط."));
+    c.appendChild(ul);
+    var a = el("a", "افتح متجر App Studio", "btn");
+    a.href = STORE;
+    c.appendChild(a);
+    box.appendChild(c);
+  }
+
+  function failed(msg){
+    clear();
+    say("تعذر تحميل بيانات التطبيق.");
+    box.appendChild(el("h2", "تعذر تحميل بيانات التطبيق"));
+    var c = el("div", null, "card");
+    c.appendChild(el("p", msg || "جرّب تاني بعد شوية، أو افتح التطبيق من داخل متجر App Studio."));
+    var a = el("a", "افتح متجر App Studio", "btn");
+    a.href = STORE;
+    c.appendChild(a);
+    box.appendChild(c);
+  }
+
+  fetch(SUPABASE + "/rest/v1/apps?select=id,name,description,version_name,size_bytes,uploader_name,file_path,gh_path&id=eq." + encodeURIComponent(id), {headers: {apikey: KEY}})
+    .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(rows){
+      if (!rows || !rows.length) { notFound(); return; }
+      render(rows[0]);
+    })
+    .catch(function(){ failed("مفيش اتصال بالخادم دلوقتي. جرّب تاني بعد شوية."); });
+})();
+</script>
+</body>
+</html>
