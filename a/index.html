@@ -60,7 +60,10 @@
   function openInStore(container){
     var a = el("a", "افتح صفحة التطبيق في المتجر", "btn");
     // intent:// opens the installed store app directly; the https link is the fallback.
-    a.href = "intent://a/" + id + "#Intent;scheme=https;host=ahmedaumran702-ui.github.io;package=com.instinct.appstore;end";
+    var page = "https://ahmedaumran702-ui.github.io/a/" + id;
+    a.href = "intent://ahmedaumran702-ui.github.io/a/" + id +
+             "#Intent;scheme=https;package=com.instinct.appstore;S.browser_fallback_url=" +
+             encodeURIComponent(page) + ";end";
     container.appendChild(a);
     var alt = el("p", "لو زرار المتجر مشتغلش، متجر App Studio ممكن يكون مش مثبت على الجهاز. نزّل المتجر من صفحة المتجر، وبعدها الرابط ده هيفتح التطبيق جوه المتجر.", "muted");
     container.appendChild(alt);
