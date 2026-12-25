@@ -36,6 +36,7 @@
   var KEY = "sb_publishable_sYlFjIHLU4m0aysWxy8ZUQ_VrwyhFu1";
   var REPO = "https://github.com/ahmedaumran702-ui/appstudio-store-apps/releases/download/";
   var STORE = "/";
+  var STORE_APK = "https://github.com/ahmedaumran702-ui/Ahmed-Wael-Omran/releases/download/appstore-v4.3-build42/AppStudio-4.3-build42.apk";
   var box = document.getElementById("box");
   var status = document.getElementById("status");
 
@@ -70,8 +71,15 @@
              "#Intent;scheme=https;package=com.instinct.appstore;S.browser_fallback_url=" +
              encodeURIComponent(page) + ";end";
     container.appendChild(a);
-    var alt = el("p", "لو زرار المتجر مشتغلش، متجر App Studio ممكن يكون مش مثبت على الجهاز. نزّل المتجر من صفحة المتجر، وبعدها الرابط ده هيفتح التطبيق جوه المتجر.", "muted");
+    var alt = el("p", "لو الزرار مشتغلش، يبقى متجر App Studio مش مثبت على الجهاز أو التحقق من الرابط لسه ما اكتملش. نزّل المتجر من الزرار اللي تحت، وبعد التثبيت الرابط ده هيفتح التطبيق جوه المتجر على طول.", "muted");
     container.appendChild(alt);
+    var storeCard = el("div", null, "card");
+    storeCard.appendChild(el("h3", "متجر App Studio مش مثبت على جهازك؟"));
+    storeCard.appendChild(el("p", "نزّل المتجر الأول (ملف APK)، وبعد التثبيت افتح الرابط ده تاني وهيفتح جوه المتجر.", "muted"));
+    var dl = el("a", "تنزيل متجر App Studio (APK)", "btn sec");
+    dl.href = STORE_APK;
+    storeCard.appendChild(dl);
+    container.appendChild(storeCard);
   }
 
   function render(o){
