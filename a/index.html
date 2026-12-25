@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>متجر App Studio</title>
+<link rel="canonical" href="">
 <style>
   :root{color-scheme:light dark}
   *{box-sizing:border-box}
@@ -49,7 +50,23 @@
   function clear(){ while (box.firstChild) box.removeChild(box.firstChild); }
   function say(t){ status.textContent = t; }
 
-  var m = location.pathname.match(/\/a\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\/?$/);
+  function slugify(name){
+    if (!name) return "";
+    var out = "", dash = false;
+    for (var i = 0; i < name.length && out.length < 40; i++) {
+      var c = name.charAt(i).toLowerCase();
+      if ((c >= "a" && c <= "z") || (c >= "0" && c <= "9")) { out += c; dash = false; }
+      else if (" -_./:".indexOf(c) >= 0) { if (out.length > 0 && !dash) { out += "-"; dash = true; } }
+    }
+    return out.replace(/-+$/, "");
+  }
+  var seg = location.pathname.match(/\/a\/([^\/]+)\/?$/);
+  var m = null;
+  if (seg) {
+    var raw = seg[1];
+    var tail = raw.length > 36 ? raw.slice(-36) : raw;
+    if (/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(tail)) { m = [raw, tail.toLowerCase()]; }
+  }
   if (!m) {
     say("الصفحة دي بتفتح رابط تطبيق واحد. لو معاك رابط تطبيق كامل، افتحه زي ما هو.");
     var c = el("div", null, "card");
@@ -86,6 +103,11 @@
     clear();
     say("تم تحميل بيانات التطبيق.");
     document.title = (o.name || "تطبيق") + " — متجر App Studio";
+    var slug = slugify(o.name || "");
+    var pretty = "/a/" + (slug ? slug + "-" : "") + id;
+    try { if (location.pathname !== pretty) history.replaceState(null, "", pretty); } catch (e) {}
+    var canon = document.querySelector('link[rel="canonical"]');
+    if (canon) canon.href = location.origin + pretty;
     box.appendChild(el("h2", o.name || "تطبيق من غير اسم"));
 
     var info = el("div", null, "card");
