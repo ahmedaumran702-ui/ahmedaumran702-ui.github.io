@@ -50,11 +50,18 @@
   function clear(){ while (box.firstChild) box.removeChild(box.firstChild); }
   function say(t){ status.textContent = t; }
 
+  var AR2LAT = {"\u0621":"","\u0622":"a","\u0623":"a","\u0624":"o","\u0625":"e","\u0626":"e","\u0627":"a","\u0628":"b","\u0629":"a","\u062a":"t","\u062b":"th","\u062c":"g","\u062d":"h","\u062e":"kh","\u062f":"d","\u0630":"z","\u0631":"r","\u0632":"z","\u0633":"s","\u0634":"sh","\u0635":"s","\u0636":"d","\u0637":"t","\u0638":"z","\u0639":"3","\u063a":"gh","\u0640":"","\u0641":"f","\u0642":"q","\u0643":"k","\u0644":"l","\u0645":"m","\u0646":"n","\u0647":"h","\u0648":"w","\u0649":"a","\u064a":"y"};
   function slugify(name){
     if (!name) return "";
     var out = "", dash = false;
     for (var i = 0; i < name.length && out.length < 40; i++) {
-      var c = name.charAt(i).toLowerCase();
+      var ch = name.charAt(i);
+      var lat = AR2LAT[ch];
+      if (lat !== undefined) {
+        if (lat.length > 0) { out += lat; dash = false; }
+        continue;
+      }
+      var c = ch.toLowerCase();
       if ((c >= "a" && c <= "z") || (c >= "0" && c <= "9")) { out += c; dash = false; }
       else if (" -_./:".indexOf(c) >= 0) { if (out.length > 0 && !dash) { out += "-"; dash = true; } }
     }
